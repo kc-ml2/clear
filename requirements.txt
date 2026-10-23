@@ -1,0 +1,6 @@
+# Optional extras. The conda environment (environment.yml) already covers the
+# dependencies required by CLEAR itself.
+#
+# The CLIP polarity loss (clear/utils/metric.py) is not used by CLEAR and is
+# therefore optional.
+clip @ git+https://github.com/openai/CLIP.git

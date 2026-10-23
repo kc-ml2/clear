@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal"
+message: "If you use this work, please cite it as below."
+type: conference-paper
+authors:
+  - family-names: Vo
+    given-names: Tu
+    email: tuvv@kc-ml2.com
+  - family-names: Zaheer
+    given-names: Sheir A.
+    email: sheir@kc-ml2.com
+  - family-names: Park
+    given-names: Chan Y.
+    email: chan.y.park@kc-ml2.com
+title: "CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal"
+collection: "The IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)"
+year: 2027
+url: "https://openreview.net/forum?id=QMmOrvegf1"
+keywords:
+  - single image reflection removal
+  - latent diffusion
+  - image restoration
+  - low-level vision
+license: Apache-2.0

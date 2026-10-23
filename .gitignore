@@ -1,0 +1,28 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+
+# Model weights and data (downloaded, never committed)
+models/*
+!models/README.md
+outputs/
+*.pth
+*.bin
+*.safetensors
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Experiment logs
+wandb/
+logs/
+*.log
