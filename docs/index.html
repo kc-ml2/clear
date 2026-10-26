@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal — WACV 2027</title>
+<meta name="description" content="CLEAR (Color-Texture LatEnt Alignment for Single Image Reflection Removal): a deterministic, single-timestep latent framework for single image reflection removal, built on a pretrained latent diffusion backbone. WACV 2027.">
+<meta property="og:title" content="CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal">
+<meta property="og:description" content="A deterministic, single-timestep latent framework for single image reflection removal. WACV 2027.">
+<meta property="og:image" content="assets/figures/teaser.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1 class="title">CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal</h1>
+    <div><span class="venue-label">WACV 2027</span></div>
+    <p class="authors">
+      <a href="mailto:tuvv@kc-ml2.com">Tu Vo</a><sup>1</sup>
+      &nbsp;·&nbsp;
+      <a href="mailto:sheir@kc-ml2.com">Sheir A. Zaheer</a><sup>1</sup>
+      &nbsp;·&nbsp;
+      <a href="mailto:chan.y.park@kc-ml2.com">Chan Y. Park</a><sup>1</sup>
+    </p>
+    <p class="affiliation"><sup>1</sup><a href="https://www.kc-ml2.com/en" target="_blank" rel="noopener">KC Machine Learning Lab</a></p>
+
+    <div class="buttons">
+      <a class="btn" href="assets/paper/CLEAR_WACV2027.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v1.5H8zm0 3h8v1.5H8zm0-6h4v1.5H8z"/></svg>
+        <span>Paper</span>
+      </a>
+      <a class="btn" href="https://openreview.net/forum?id=QMmOrvegf1" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9m0 16.2A7.2 7.2 0 1 1 19.2 12 7.2 7.2 0 0 1 12 19.2m0-11.4a1.8 1.8 0 0 0-1.8 1.8v3.6a1.8 1.8 0 0 0 3.6 0v-3.6A1.8 1.8 0 0 0 12 7.8m0 1.8a.6.6 0 0 1 .6.6v3.6a.6.6 0 0 1-1.2 0V10a.6.6 0 0 1 .6-.6"/></svg>
+        <span>OpenReview</span>
+      </a>
+      <a class="btn" href="https://github.com/kc-ml2/clear" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.38-3.88-1.38-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7a4.45 4.45 0 0 1 1.19-3.1 4.15 4.15 0 0 1 .11-3.1s.97-.31 3.18 1.19a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.19 3.17-1.19a4.15 4.15 0 0 1 .11 3.1 4.45 4.45 0 0 1 1.19 3.1c0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5"/></svg>
+        <span>Code</span>
+      </a>
+      <a class="btn" href="https://openreview.net/attachment?id=QMmOrvegf1&amp;name=supplementary_material" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v1.5H8zm0 3h8v1.5H8z"/></svg>
+        <span>Supplement</span>
+      </a>
+    </div>
+
+    <figure class="teaser">
+      <img src="assets/figures/teaser.png" alt="CLEAR removes reflections from a single image: input, our result, and ground truth on Nature and SIR2.">
+      <figcaption>Input images (left), CLEAR output (middle), ground truth (right). Click the results section for per-method comparisons.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#abstract">Abstract</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#ablations">Ablations</a>
+    <a href="#citation">Citation</a>
+  </div>
+</nav>
+
+<main>
+  <section id="abstract" class="section">
+    <div class="wrap">
+      <h2><span>Abstract</span></h2>
+      <p class="abstract-text">
+        Single Image Reflection Removal (SIRR) seeks to recover the transmitted scene from a photograph captured through
+        glass. Recent latent restoration methods use pretrained generative priors, but many recover detail by feeding
+        high-frequency features from the degraded input back into the decoder. This works for degradations such as blur,
+        noise, or haze, where input detail mostly belongs to the scene. It is less suitable for SIRR, where reflections add
+        a second structured layer: directly reusing the input's skip connections can sharpen the image while also
+        bringing reflection edges back. Latent compression also introduces color drift and fine-detail loss.
+      </p>
+      <p class="abstract-text">
+        We propose <b>CLEAR</b> (Color-Texture LatEnt Alignment for Single Image Reflection Removal), a deterministic,
+        single-timestep, non-iterative latent framework that uses a pretrained latent diffusion backbone as a
+        natural-image prior. A physics-guided separator organizes the prediction around the transmission, reflection, and
+        residue formation model and outputs coarse layer latents in one forward pass. The Hybrid Feature Alignment Module
+        (HFAM) then treats input-derived skips as contaminated layer-mixture features. It rectifies their high-frequency
+        content with a clean-transmission-aligned color query, learned from the input features themselves under
+        ground-truth feature supervision, keeping transmission-consistent texture while attenuating reflection-colored
+        detail. CLEAR achieves the best average across fidelity and perceptual metrics on six real-world benchmarks and the
+        lowest LPIPS on every dataset, with the largest gains on the hardest benchmarks.
+      </p>
+    </div>
+  </section>
+
+  <section id="method" class="section alt">
+    <div class="wrap">
+      <h2><span>Method</span></h2>
+      <p class="lead">
+        CLEAR is a two-stage pipeline: a dual-branch latent separator (Stage 1) and a cross-latent decoder augmented with the
+        Hybrid Feature Alignment Module (Stage 2). Both stages run in a single deterministic forward pass — no sampling,
+        no noise schedule.
+      </p>
+
+      <figure class="fig">
+        <img src="assets/figures/pipeline.png" alt="CLEAR pipeline: Stage 1 latent disentanglement with transmission and reflection branches, Stage 2 feature alignment with HFAM.">
+        <figcaption>
+          <b>Figure 1 — Pipeline overview.</b>
+          <b>Stage 1 (latent disentanglement):</b> the input is encoded by a frozen SDv2 VAE and processed by two U-Net
+          branches that exchange information via latent cross-attention, predicting transmission and reflection/residue
+          latents in a single deterministic step. <b>Stage 2 (feature alignment):</b> the transmission latent is decoded by a
+          cross-latent decoder augmented at every scale by the HFAM, which injects high-frequency detail and chromatic cues.
+          During training the HFAM is supervised with ground-truth features extracted by the same frozen encoder.
+          Snowflakes mark frozen modules; trainable modules are unmarked.
+        </figcaption>
+      </figure>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Stage 1 — Physics-guided latent separator</h3>
+          <p>
+            The image formation model <i>I</i> = <i>T</i> + <i>R</i> (+ residue <i>Φ</i>) organizes the prediction. Two
+            SDv2-initialized U-Net branches exchange information through latent cross-attention and output the
+            transmission, reflection, and residue latents in one forward pass. The VAE encoder stays frozen, so both
+            branches share the same latent manifold and the same natural-image prior.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Stage 2 — HFAM decoder refinement</h3>
+          <p>
+            Stage 1 separates layers structurally but leaves blurred texture and color drift. The decoder needs a
+            high-frequency source, and the input is the only adequate one — but the input skips are contaminated
+            <i>layer-mixture</i> features. HFAM turns skip injection into an <i>alignment</i> problem.
+          </p>
+        </div>
+      </div>
+
+      <figure class="fig">
+        <img src="assets/figures/hfam.png" alt="HFAM at one decoder scale: color query, structural key, and DWT high-frequency value feeding a color-gated channel attention.">
+        <figcaption>
+          <b>Figure 2 — HFAM at one decoder scale.</b>
+          Input skip <b>F</b><sup>i</sup> yields a color query <b>Q</b>, a structural key <b>K</b>, and a high-frequency
+          value <b>V</b> (discrete wavelet transform); color-gated channel attention reweights <b>V</b> toward
+          clean-transmission statistics (supervised during training, computed from <b>F</b><sup>i</sup> at inference).
+          Applied at every decoder scale.
+        </figcaption>
+      </figure>
+
+      <ul class="feature-list">
+        <li><b>Deterministic.</b> Single timestep, non-iterative, no random sampling — the output is reproducible run to run.</li>
+        <li><b>Color-gated channel attention.</b> Affinity is computed across channels (<b>Q̂K̂</b><sup>⊤</sup> ∈ ℝ<sup>C×C</sup>), so cost is linear in the number of pixels.</li>
+        <li><b>Clean-transmission supervision.</b> The color query and high-frequency heads are supervised with features of the clean transmission extracted by the <i>same frozen encoder</i> — the targets never touch the decoded output.</li>
+        <li><b>Physically grounded.</b> The learned residue <i>Φ</i> absorbs non-linear effects such as saturation, where the linear model <i>I</i> = <i>T</i> + <i>R</i> is violated.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="results" class="section">
+    <div class="wrap">
+      <h2><span>Results</span></h2>
+      <p class="lead">
+        We evaluate on six real-world benchmarks — Nature, SIR2, Real20, DRR-C, DRR-S, and OpenRR-1k — against
+        RobustSIRR, RRW, DSIT, DSRNet, RDNet, DAI, and WindowSeat. Following the adaptation protocol of DAI, every method
+        is fine-tuned on identical training data and evaluated with the same scripts, so the comparison isolates
+        architectural and methodological differences rather than training-data advantages.
+      </p>
+
+      <h3>Qualitative comparison</h3>
+      <p class="small" style="text-align:center">
+        Every tile pairs the input (left) with the method's result (right). Click a tile to load it into the slider above,
+        double-click for a full-size comparison, or use <b>←</b> / <b>→</b> to step through the methods.
+      </p>
+
+      <div class="gallery" id="gallery">
+        <div class="scene-tabs" id="sceneTabs"></div>
+
+        <div class="gallery-toolbar">
+          <div class="wipe" id="wipe">
+            <img id="wipeRight" class="wipe-base" alt="Selected method output">
+            <img id="wipeInput" class="wipe-overlay" alt="Input">
+            <div class="wipe-handle" id="wipeHandle"><span>&harr;</span></div>
+            <span class="wipe-label left">Input</span>
+            <span class="wipe-label right" id="wipeLabelRight">CLEAR (Ours)</span>
+          </div>
+          <p class="small" style="text-align:center;margin:12px 0 0">
+            Drag the handle to wipe between the input and the selected result.
+          </p>
+        </div>
+
+        <div class="method-grid" id="methodGrid"></div>
+      </div>
+
+      <h3>Quantitative comparison</h3>
+      <p class="small">
+        ↑ higher is better, ↓ lower is better. <b>Bold</b> = best, <u>underlined</u> = second best. Averaged over all
+        six benchmarks (1,040 images), CLEAR is best on every metric and has the lowest LPIPS on every individual dataset.
+      </p>
+
+      <div class="table-card">
+        <table class="data-table" id="tableMain">
+          <thead>
+            <tr>
+              <th rowspan="2" class="left">Dataset</th>
+              <th rowspan="2" class="left">Metric</th>
+              <th>RobustSIRR</th><th>RRW</th><th>DSIT</th><th>DSRNet</th><th>RDNet</th><th>DAI</th><th>WindowSeat</th><th class="ours">CLEAR (Ours)</th>
+            </tr>
+          </thead>
+          <tbody id="tableMainBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th class="left">Method</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>MANIQA ↑</th><th>QUALICLIP ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="left">RobustSIRR</td><td>21.14</td><td>0.791</td><td>0.221</td><td>0.479</td><td>0.704</td></tr>
+            <tr><td class="left">RRW</td><td>23.43</td><td>0.815</td><td>0.202</td><td>0.458</td><td>0.689</td></tr>
+            <tr><td class="left">DSIT</td><td>23.99</td><td>0.817</td><td>0.198</td><td>0.479</td><td>0.706</td></tr>
+            <tr><td class="left">DSRNet</td><td>21.42</td><td>0.809</td><td>0.201</td><td>0.485</td><td>0.714</td></tr>
+            <tr><td class="left">RDNet</td><td>23.92</td><td>0.822</td><td>0.192</td><td>0.486</td><td>0.707</td></tr>
+            <tr><td class="left">DAI</td><td>25.98</td><td>0.869</td><td>0.159</td><td>0.460</td><td>0.696</td></tr>
+            <tr><td class="left">WindowSeat</td><td>25.48</td><td>0.810</td><td>0.208</td><td>0.465</td><td>0.674</td></tr>
+            <tr class="hi"><td class="left">CLEAR (Ours)</td><td>26.59</td><td>0.906</td><td>0.106</td><td>0.504</td><td>0.731</td></tr>
+          </tbody>
+        </table>
+        <p class="caption">Average over Nature, SIR2, Real20, DRR-C, DRR-S and OpenRR-1k (1,040 images).</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ablations" class="section alt">
+    <div class="wrap">
+      <h2><span>Ablations &amp; analysis</span></h2>
+
+      <h3>Stage 2, residue, and HFAM sub-paths</h3>
+      <div class="table-card">
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th class="left" rowspan="2">S2</th><th class="left" rowspan="2">Φ</th><th class="left" rowspan="2">HF</th><th class="left" rowspan="2">Color</th>
+              <th colspan="2">Nature</th><th colspan="2">Real20</th><th colspan="2">SIR2</th>
+            </tr>
+            <tr>
+              <th>PSNR ↑</th><th>SSIM ↑</th><th>PSNR ↑</th><th>SSIM ↑</th><th>PSNR ↑</th><th>SSIM ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="left">✗</td><td class="left">✗</td><td class="left">✗</td><td class="left">✗</td><td>25.09</td><td>0.838</td><td>23.52</td><td>0.779</td><td>26.34</td><td>0.904</td></tr>
+            <tr><td class="left">✓</td><td class="left">✗</td><td class="left">✗</td><td class="left">✗</td><td>25.32</td><td>0.847</td><td>23.52</td><td>0.819</td><td>26.41</td><td>0.932</td></tr>
+            <tr><td class="left">✓</td><td class="left">✓</td><td class="left">✗</td><td class="left">✗</td><td>26.02</td><td>0.865</td><td>23.60</td><td>0.824</td><td>26.57</td><td>0.933</td></tr>
+            <tr><td class="left">✓</td><td class="left">✓</td><td class="left">✗</td><td class="left">✓</td><td>26.15</td><td><b>0.869</b></td><td>23.52</td><td>0.823</td><td>26.65</td><td>0.934</td></tr>
+            <tr><td class="left">✓</td><td class="left">✓</td><td class="left">✓</td><td class="left">✗</td><td>26.04</td><td>0.868</td><td><b>23.73</b></td><td>0.823</td><td>26.69</td><td>0.932</td></tr>
+            <tr class="hi"><td class="left">✓</td><td class="left">✓</td><td class="left">✓</td><td class="left">✓</td><td><b>26.45</b></td><td>0.867</td><td>23.74</td><td><b>0.824</b></td><td><b>27.71</b></td><td><b>0.934</b></td></tr>
+          </tbody>
+        </table>
+        <p class="caption">
+          The color and high-frequency paths are complementary: alone each improves PSNR, together they are best.
+          The full model also reduces ΔE<sub>00</sub> by 4.2% over the Stage-2+Φ baseline on SIR2 (4.983 → 4.774) and
+          cuts reflection leakage (corr.) from 0.2657 to 0.2243 (−15.6%, paired bootstrap, 10k resamples).
+        </p>
+      </div>
+
+      <h3>Capacity vs. methodology</h3>
+      <div class="table-card">
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th class="left">Method</th><th>Total</th><th>Trainable</th><th>Time (s) ↓</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="left">DAI</td><td>1.74B</td><td>0.95B</td><td>0.40</td><td>25.98</td><td>0.869</td><td>0.159</td></tr>
+            <tr><td class="left">GenSIRR †</td><td>12.11B</td><td>12.02B</td><td>53.8</td><td>26.47</td><td>0.879</td><td>0.130</td></tr>
+            <tr><td class="left">CLEAR (BK-SDM-Small)</td><td>1.29B</td><td>1.08B</td><td>0.42</td><td>26.24</td><td>0.908</td><td>0.117</td></tr>
+            <tr class="hi"><td class="left">CLEAR (SDv2)</td><td>2.27B</td><td>1.84B</td><td>0.56</td><td>26.59</td><td>0.906</td><td>0.106</td></tr>
+            <tr><td class="left">CLEAR (generic S2 refiner) ‡</td><td>2.27B</td><td>1.84B</td><td>0.57</td><td>25.80</td><td>0.861</td><td>0.152</td></tr>
+            <tr><td class="left">CLEAR (half-size HFAM) ‡</td><td>2.27B</td><td>1.82B</td><td>0.54</td><td>26.25</td><td>0.903</td><td>0.108</td></tr>
+          </tbody>
+        </table>
+        <p class="caption">
+          Averaged over all benchmarks; time on one A6000. † GenSIRR is concurrent and uses its native 1MP setting.
+          ‡ A generic Stage-2 refiner matched to HFAM's parameters and FLOPs, and a half-size HFAM, both trained under
+          identical schedules. The gains come from the method, not from scale.
+        </p>
+      </div>
+
+      <h3>How detail enters Stage 2</h3>
+      <div class="table-card">
+        <table class="data-table compact">
+          <thead>
+            <tr><th class="left">Detail injection (same Stage 1 output)</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="left">Stage 1 only (no Stage 2)</td><td>25.96</td><td>0.891</td><td>0.115</td></tr>
+            <tr><td class="left">Stage 1 + copy input skips</td><td>26.21</td><td>0.896</td><td>0.112</td></tr>
+            <tr><td class="left">Stage 1 + Wavelet fix</td><td>22.54</td><td>0.825</td><td>0.160</td></tr>
+            <tr><td class="left">Stage 1 + AdaIN fix</td><td>23.42</td><td>0.825</td><td>0.158</td></tr>
+            <tr class="hi"><td class="left">Stage 1 + HFAM (ours)</td><td>26.59</td><td>0.906</td><td>0.106</td></tr>
+          </tbody>
+        </table>
+        <p class="caption">
+          Copying the input skips recovers sharpness but reintroduces the reflection; global color fixes fall below the
+          no-refinement baseline. HFAM is best on all three metrics.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="citation" class="section">
+    <div class="wrap">
+      <h2><span>Citation</span></h2>
+      <p>If you use this work, please cite:</p>
+      <div class="bibtex">
+        <button class="copy-btn" id="copyBib" type="button">Copy BibTeX</button>
+        <pre id="bibtex">@inproceedings{vo2027clear,
+  title     = {CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal},
+  author    = {Vo, Tu and Zaheer, Sheir A. and Park, Chan Y.},
+  booktitle = {The IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2027}
+}</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2027 <a href="https://www.kc-ml2.com/en" target="_blank" rel="noopener">KC Machine Learning Lab</a></p>
+    <p class="small">
+      Paper: <a href="assets/paper/CLEAR_WACV2027.pdf">PDF</a> ·
+      Code: <a href="https://github.com/kc-ml2/clear" target="_blank" rel="noopener">GitHub</a> ·
+      OpenReview: <a href="https://openreview.net/forum?id=QMmOrvegf1" target="_blank" rel="noopener">submission</a>
+    </p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close">&times;</button>
+  <div id="lightboxFigure"></div>
+  <p id="lightboxCap"></p>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
