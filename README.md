@@ -1,6 +1,6 @@
 # CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal
 
-**WACV 2027** · [Paper & reviews](https://openreview.net/forum?id=QMmOrvegf1) · [Models](https://huggingface.co/ML2/CLEAR)
+**WACV 2027** · [Paper](https://arxiv.org/abs/2611.05969) · [OpenReview](https://openreview.net/forum?id=QMmOrvegf1) · [Models](https://huggingface.co/ML2/CLEAR)
 
 Official implementation of **CLEAR** (Color-Texture LatEnt Alignment for Single Image Reflection Removal) by
 Tu Vo, Sheir A. Zaheer and Chan Y. Park (KC Machine Learning Lab).
@@ -16,9 +16,9 @@ transmission so that real texture is restored without bringing the reflection's 
 
 ## 1. Method in three lines
 
-1. **Stage 1 — latent disentanglement.** A frozen SDv2 VAE encodes the input. Two diffusion U-Net branches
-   (initialised from SDv2 and Marigold respectively) exchange information through latent cross-attention and
-   output the transmission `T`, reflection `R` and residue `Φ` latents in a single deterministic step.
+1. **Stage 1 — latent disentanglement.** A frozen SDv2 VAE encodes the input. Two U-Net branches
+   initialised from the same pre-trained SDv2 weights exchange information through latent cross-attention
+   and output the transmission `T`, reflection `R` and residue `Φ` latents in a single deterministic step.
 2. **Stage 2 — feature alignment.** The transmission latent is decoded by a cross-latent decoder that is augmented
    at every scale by the **HFAM**. HFAM builds a *color query* `Q`, a *structural key* `K` and a DWT
    *high-frequency value* `V` from the input skip `Fⁱ`, and reweights `V` with a color-gated channel attention
@@ -42,8 +42,9 @@ as reported in the paper:
 | WindowSeat | 25.48 | 0.810 | 0.208 | 0.465 | 0.674 |
 | **CLEAR (Ours)** | **26.59** | **0.906** | **0.106** | **0.504** | **0.731** |
 
-CLEAR obtains the lowest LPIPS on **every** dataset and the largest gains on the hardest benchmarks (DRR-C, DRR-S,
-OpenRR-1k). See the paper for the full per-dataset tables, the ablations and the qualitative comparisons.
+CLEAR obtains the lowest LPIPS on **every** dataset, with the largest SSIM and perceptual gains on the harder
+DRR-C, DRR-S and OpenRR-1k benchmarks. See the paper for the full per-dataset tables, the ablations and the
+qualitative comparisons.
 
 ## 3. Installation
 
@@ -63,7 +64,7 @@ python scripts/download_models.py --save_dir ./models
 ```
 
 This fetches `stabilityai/stable-diffusion-2` (VAE, text encoder, scheduler, U-Net initialisation) and
-`prs-eth/marigold-depth-v1-0` (initialisation of the second Stage-1 branch) into `./models`.
+`prs-eth/marigold-depth-v1-0` (second Stage-1 branch in the released training config) into `./models`.
 
 ### Download the trained CLEAR weights
 
@@ -142,8 +143,9 @@ The script reports PSNR, SSIM and LPIPS averaged over the folder.
 
 ### Step 0 — training data
 
-CLEAR is trained on the composition used by DAI: the DRR dataset (~20,000 pairs), synthetic pairs generated from
-COCO and PASCAL VOC following DSRNet, and the real training splits of Nature and Real20.
+CLEAR is trained on 84,425 pairs matching DAI's composition: the DRR dataset (23,303 pairs), 60,833 synthetic
+pairs generated from COCO and PASCAL VOC following Hu et al. (DSRNet), and the Nature (200) and Zhang et al. (89)
+real training splits.
 
 Each subset folder must follow the DRR layout:
 
@@ -161,8 +163,9 @@ bash scripts/train_stage1.sh <TRAIN_DATA_ROOT> outputs/training/stage1
 ```
 
 `<TRAIN_DATA_ROOT>` contains the four subsets `real`, `nature`, `DRR` and `Syn` (the synthetic subset is read with
-`bgr=True`). The configuration lives in `configs/stage1_clear.yaml`; training runs for 100k iterations with
-Adam (`lr 1e-5`, batch size 2) at 384². Multi-GPU training is supported through `torchrun`.
+`bgr=True`). The configuration lives in `configs/stage1_clear.yaml`. As in the paper, both stages train for ~100K
+iterations with AdamW (`lr 1e-5`, batch size 2) at 512² (Stage 1) and 768² (Stage 2). Multi-GPU training is
+supported through `torchrun`.
 
 ### Step 2 — Stage 2 (HFAM decoder)
 
@@ -181,9 +184,9 @@ then train the cross-latent decoder (Stage 1 stays frozen thanks to `--preserve_
 bash scripts/train_stage2.sh outputs/stage2_pairs outputs/training/stage2
 ```
 
-The objective is `L = λ_T L_T + λ_R L_R + λ_rec L_rec + λ_exc L_exc` for Stage 1 and
-`L_S2 = λ1 L_T + λ2 L_HFAM` with `λ1 = λ2 = 0.5` for Stage 2, where the HFAM term combines the color-descriptor
-loss `L_color` and the high-frequency feature loss `L_feature`.
+The Stage-1 objective is `L_S1 = λ_T L_T + λ_R L_R + λ_rec L_rec + λ_exc L_exc` with
+`λ_T = λ_R = λ_rec = λ_exc = 0.25`; Stage 2 optimises `L_S2 = λ1 L_T + λ2 L_HFAM` with `λ1 = λ2 = 0.5`, where
+the HFAM term combines the color-descriptor loss `L_color` and the high-frequency feature loss `L_feature`.
 
 ## 7. Repository layout
 
@@ -212,10 +215,13 @@ CLEAR/
 
 ```bibtex
 @inproceedings{vo2027clear,
-  title     = {CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal},
-  author    = {Vo, Tu and Zaheer, Sheir A. and Park, Chan Y.},
-  booktitle = {The IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
-  year      = {2027}
+  title         = {CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal},
+  author        = {Vo, Tu and Zaheer, Sheir A. and Park, Chan Y.},
+  booktitle     = {The IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year          = {2027},
+  eprint        = {2611.05969},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
 }
 ```
 

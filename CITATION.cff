@@ -34,4 +34,8 @@ preferred-citation:
       email: chan.y.park@kc-ml2.com
   collection-title: "The IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)"
   year: 2027
-  url: "https://openreview.net/forum?id=QMmOrvegf1"
+  url: "https://arxiv.org/abs/2611.05969"
+  identifiers:
+    - type: url
+      value: "https://openreview.net/forum?id=QMmOrvegf1"
+      description: "OpenReview record"
