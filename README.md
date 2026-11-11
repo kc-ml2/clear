@@ -16,9 +16,9 @@ transmission so that real texture is restored without bringing the reflection's 
 
 ## 1. Method in three lines
 
-1. **Stage 1 — latent disentanglement.** A frozen SDv2 VAE encodes the input. Two SDv2-initialised U-Net branches
-   exchange information through latent cross-attention and output the transmission `T`, reflection `R` and residue
-   `Φ` latents in a single deterministic step.
+1. **Stage 1 — latent disentanglement.** A frozen SDv2 VAE encodes the input. Two diffusion U-Net branches
+   (initialised from SDv2 and Marigold respectively) exchange information through latent cross-attention and
+   output the transmission `T`, reflection `R` and residue `Φ` latents in a single deterministic step.
 2. **Stage 2 — feature alignment.** The transmission latent is decoded by a cross-latent decoder that is augmented
    at every scale by the **HFAM**. HFAM builds a *color query* `Q`, a *structural key* `K` and a DWT
    *high-frequency value* `V` from the input skip `Fⁱ`, and reweights `V` with a color-gated channel attention
@@ -28,7 +28,8 @@ transmission so that real texture is restored without bringing the reflection's 
 
 ## 2. Results
 
-Average over the six real-world benchmarks (Nature, SIR2, Real20, DRR-C, DRR-S, OpenRR-1k — 1,040 images):
+Average over the six real-world benchmarks (Nature, SIR2, Real20, DRR-C, DRR-S, OpenRR-1k — 1,040 images),
+as reported in the paper:
 
 | Method | PSNR ↑ | SSIM ↑ | LPIPS ↓ | MANIQA ↑ | QUALICLIP ↑ |
 |---|---|---|---|---|---|
@@ -52,7 +53,7 @@ conda activate clear
 pip install -r requirements.txt      # optional: only needed for the CLIP polarity loss
 ```
 
-The environment is tested with Python 3.10, PyTorch 2.0.1 (CUDA 11.8) and `diffusers==0.30.3`. The code also runs
+`environment.yml` pins Python 3.10, PyTorch 2.0.1 (CUDA 11.8) and `diffusers==0.30.3`. The code also runs
 unchanged on newer stacks (verified with PyTorch 2.10 / `diffusers` 0.39 — bit-identical outputs).
 
 ### Download the backbones
@@ -70,14 +71,14 @@ The trained Stage-1 and Stage-2 checkpoints are released on the Hugging Face Hub
 ([`ML2/CLEAR`](https://huggingface.co/ML2/CLEAR)):
 
 ```bash
-python scripts/download_models.py --weights --save_dir ./models
+python scripts/download_models.py --weights --skip_backbones --save_dir ./models
 ```
 
 Expected layout (see `models/README.md`):
 
 ```
 models/clear/
-├── config.yaml                       # Stage-1 config used for the release
+├── config.yaml                       # training config of the released Stage-1
 └── checkpoint/
     ├── diffusion/
     │   ├── unet1/                    # transmission branch  (diffusion_pytorch_model.bin + config.json)
@@ -86,8 +87,8 @@ models/clear/
         └── cld_clear.pth             # Stage-2 HFAM cross-latent decoder
 ```
 
-> **Note on the Stage-2 checkpoint.** The research workspace contains two Stage-2 checkpoints from two
-> architecture revisions. The one released here is the **final** one: its HFAM extracts the high-frequency
+> **Note on the Stage-2 checkpoint.** Two Stage-2 checkpoints exist from two architecture revisions.
+> The one released here is the **final** one: its HFAM extracts the high-frequency
 > value with a Haar DWT *inside* the colour-gated attention, which is the mechanism described in the paper.
 > `clear/stage2/checkpoint.py` loads it and tolerates the fixed wavelet filters (constants, not learned
 > parameters) while failing loudly on any real mismatch.
@@ -99,8 +100,10 @@ bash scripts/inference.sh \
     models/clear/checkpoint/diffusion \
     models/clear/checkpoint/cld/cld_clear.pth \
     <DATA_DIR> \
-    outputs/inference
+    outputs/inference/<DATASET>
 ```
+
+Use one output folder per dataset; the evaluation script pairs files by name.
 
 `<DATA_DIR>` must contain a `blended/` folder with the input images (and, for the evaluation protocol, a
 `transmission_layer/` folder with the ground truth). For every image the script writes
@@ -119,7 +122,7 @@ python inference.py \
     --checkpoint models/clear/checkpoint/diffusion \
     --stage2_checkpoint models/clear/checkpoint/cld/cld_clear.pth \
     --data_dir <DATA_DIR> \
-    --output_dir outputs/inference \
+    --output_dir outputs/inference/<DATASET> \
     --base_ckpt_dir ./models \
     --inference_resolution 768
 ```
@@ -130,7 +133,7 @@ Add `--stage2_refiner_type generic` to run the parameter-matched generic Stage-2
 ## 5. Evaluation
 
 ```bash
-bash scripts/evaluate.sh outputs/inference/Nature <GT_DIR> outputs/inference/Nature/results.json
+bash scripts/evaluate.sh outputs/inference/<DATASET> <DATA_DIR>/transmission_layer outputs/inference/<DATASET>/results.json
 ```
 
 The script reports PSNR, SSIM and LPIPS averaged over the folder.
@@ -159,7 +162,7 @@ bash scripts/train_stage1.sh <TRAIN_DATA_ROOT> outputs/training/stage1
 
 `<TRAIN_DATA_ROOT>` contains the four subsets `real`, `nature`, `DRR` and `Syn` (the synthetic subset is read with
 `bgr=True`). The configuration lives in `configs/stage1_clear.yaml`; training runs for 100k iterations with
-AdamW (`lr 1e-5`, batch size 2) at 384². Multi-GPU training is supported through `torchrun`.
+Adam (`lr 1e-5`, batch size 2) at 384². Multi-GPU training is supported through `torchrun`.
 
 ### Step 2 — Stage 2 (HFAM decoder)
 
@@ -201,7 +204,8 @@ CLEAR/
 ├── evaluate.py                 # PSNR / SSIM / LPIPS
 ├── configs/                    # YAML configuration tree
 ├── scripts/                    # shell wrappers + model download
-└── docs/                       # figures
+├── demo/                       # example inputs and outputs
+└── docs/                       # project page (index.html + assets) and figures
 ```
 
 ## 8. Citation
@@ -229,5 +233,8 @@ This code builds on the work of
   formulation and the synthetic data generation;
 * **Depth-Pro** (Apple) and **StableSR**, whose open components we reuse.
 
-The code is released under the Apache License 2.0 (see `LICENSE`). The pretrained backbones keep their own
-licenses: `stable-diffusion-2` (CreativeML Open RAIL-M) and `marigold-depth-v1-0` (MIT).
+The code is released under the Apache License 2.0 (see `LICENSE`). The released checkpoints are
+fine-tuned from `stable-diffusion-2` and are distributed under the same
+[CreativeML Open RAIL++-M License](https://huggingface.co/stabilityai/stable-diffusion-2/blob/main/LICENSE-MODEL).
+The pretrained backbones keep their own licenses: `stable-diffusion-2` (CreativeML Open RAIL++-M) and
+`marigold-depth-v1-0` (Apache-2.0).
