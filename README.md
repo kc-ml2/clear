@@ -1,6 +1,6 @@
 # CLEAR: Color-Texture Latent Alignment for Single Image Reflection Removal
 
-**WACV 2027** · [Paper & reviews](https://openreview.net/forum?id=QMmOrvegf1)
+**WACV 2027** · [Paper & reviews](https://openreview.net/forum?id=QMmOrvegf1) · [Models](https://huggingface.co/ML2/CLEAR)
 
 Official implementation of **CLEAR** (Color-Texture LatEnt Alignment for Single Image Reflection Removal) by
 Tu Vo, Sheir A. Zaheer and Chan Y. Park (KC Machine Learning Lab).
@@ -66,11 +66,11 @@ This fetches `stabilityai/stable-diffusion-2` (VAE, text encoder, scheduler, U-N
 
 ### Download the trained CLEAR weights
 
-The trained Stage-1 and Stage-2 checkpoints are not part of this repository. Once the
-Hugging Face release is public, fetch them with
+The trained Stage-1 and Stage-2 checkpoints are released on the Hugging Face Hub
+([`ML2/CLEAR`](https://huggingface.co/ML2/CLEAR)):
 
 ```bash
-CLEAR_HF_REPO_ID=<org>/<repo> python scripts/download_models.py --weights --save_dir ./models
+python scripts/download_models.py --weights --save_dir ./models
 ```
 
 Expected layout (see `models/README.md`):

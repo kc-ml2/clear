@@ -11,7 +11,7 @@ Backbones
 CLEAR checkpoints
 -----------------
 The trained Stage-1 and Stage-2 weights are released on the Hugging Face Hub
-(``<HF_REPO_ID>``). Once that repository is public this script pulls them into
+(``ML2/CLEAR``). This script pulls them into
 ``./models/clear``; the exact layout is documented in ``models/README.md``.
 """
 import argparse
@@ -25,7 +25,7 @@ BACKBONES = [
     ("prs-eth/marigold-depth-v1-0", "marigold-depth-v1-0", {"max_workers": 1, "allow_patterns": None}),
 ]
 
-HF_REPO_ID = os.environ.get("CLEAR_HF_REPO_ID", "")
+HF_REPO_ID = os.environ.get("CLEAR_HF_REPO_ID", "ML2/CLEAR")
 
 
 def main():

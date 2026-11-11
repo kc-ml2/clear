@@ -28,7 +28,7 @@ models/
 * `unet1` has 4 latent output channels (the transmission `clear`) and `unet2` has 8
   (the reflection `r` and the residue `g1`).
 * `cld_clear.pth` stores a `state_dict` plus the metadata keys `refiner_type`
-  (`"hfam"` or `"generic"`), `num_epochs`, `seed` and `split_seed`. The inference
-  script reads `refiner_type` unless `--stage2_refiner_type` is given explicitly.
+  (`"hfam"`), `total_hours` (`212`) and `name`. The inference script reads
+  `refiner_type` unless `--stage2_refiner_type` is given explicitly.
 * The Stage-1 checkpoint folder is passed directly to `--checkpoint` in
   `inference.py` / `make_stage2_pairs.py`.
